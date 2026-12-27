@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# After you set "siteUrl" in data/site.json, run:  node tools/build-sitemap.mjs
+# It rewrites this file with a "Sitemap:" line and creates sitemap.xml.

@@ -1,0 +1,93 @@
+{
+  "brandBn": "আলপনা ঘর",
+  "brandEn": "Alpona Ghor",
+  "tagline": "ঐতিহ্যের রঙে আধুনিক সাজ",
+
+  "siteUrl": "",
+
+  "phone": "01700-000000",
+  "phoneIntl": "8801700000000",
+  "whatsapp": "8801700000000",
+  "facebookPage": "alponaghor.demo",
+  "email": "hello@alponaghor.com",
+  "address": "ঢাকা, বাংলাদেশ",
+  "city": "Dhaka",
+  "country": "BD",
+  "currency": "৳",
+  "currencyCode": "BDT",
+  "deliveryNote": "ঢাকার ভিতরে ৳৮০ · ঢাকার বাইরে ৳১৩০ · ক্যাশ অন ডেলিভারি",
+
+  "seo": {
+    "title": "আলপনা ঘর — শাড়ি, থ্রি-পিস, কুর্তি, লেহেঙ্গা ও গাউন | Alpona Ghor",
+    "description": "আলপনা ঘর (Alpona Ghor) — মেয়েদের হাফ-সিল্ক শাড়ি, কটন থ্রি-পিস, পাকিস্তানি লন, কুর্তি, লেহেঙ্গা, গাউন ও ফ্রক। হোয়াটসঅ্যাপ বা মেসেঞ্জারে অর্ডার, সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।",
+    "shopTitle": "সব পোশাক — শাড়ি, থ্রি-পিস, কুর্তি ও আরও",
+    "shopDescription": "আলপনা ঘরের সব পোশাক এক জায়গায় — শাড়ি, থ্রি-পিস, পাকিস্তানি লন, কুর্তি, লেহেঙ্গা, গাউন ও ফ্রক। দাম দেখুন, সাইজ বেছে নিন, সহজে অর্ডার করুন।",
+    "image": "images/alpona-ghor-website-assets/social/og-image-1200x630.png"
+  },
+
+  "categories": [
+    {
+      "id": "three-piece",
+      "name": "কটন ও প্রিন্টেড থ্রি-পিস",
+      "nameEn": "Cotton & Printed Three-Piece",
+      "note": "প্রতিদিন ও অনুষ্ঠানে",
+      "price": "৳১,০০০–২,৫০০",
+      "image": "images/categories/category-three-piece.jpg",
+      "description": "আরামদায়ক কটন ও লনের প্রিন্টেড থ্রি-পিস — কামিজ, সালোয়ার আর ম্যাচিং ওড়না। প্রতিদিন, অফিস বা ঘরোয়া দাওয়াতের জন্য।"
+    },
+    {
+      "id": "pakistani",
+      "name": "পাকিস্তানি লন / এমব্রয়ডারি থ্রি-পিস",
+      "nameEn": "Pakistani Lawn / Embroidered Three-Piece",
+      "note": "প্রিমিয়াম ক্যাজুয়াল ও উৎসব",
+      "price": "৳১,৮০০–৪,০০০",
+      "image": "images/categories/category-pakistani.jpg",
+      "description": "পাকিস্তানি লন, অরগাঞ্জা ও ভেলভেটে সূক্ষ্ম এমব্রয়ডারির থ্রি-পিস — ঈদ, দাওয়াত ও উৎসবের প্রিমিয়াম সাজ।"
+    },
+    {
+      "id": "kurti",
+      "name": "কুর্তি",
+      "nameEn": "Women's Kurti",
+      "note": "প্রতিদিন ও অফিসে",
+      "price": "৳৬০০–১,৫০০",
+      "image": "images/categories/category-kurti.jpg",
+      "description": "চিকনকারি, ব্লক প্রিন্ট ও সুতোর কাজের কুর্তি — জিন্স, প্লাজো বা সালোয়ারের সাথে প্রতিদিনের আরামদায়ক সাজ।"
+    },
+    {
+      "id": "saree",
+      "name": "হাফ-সিল্ক / প্রিন্টেড শাড়ি",
+      "nameEn": "Half-Silk / Printed Saree",
+      "note": "ঐতিহ্য ও উৎসব",
+      "price": "৳১,২০০–৩,৫০০",
+      "image": "images/categories/category-saree.jpg",
+      "description": "হাফ-সিল্ক, কাতান ও প্রিন্টেড শাড়ি — পহেলা বৈশাখ, পূজা, গায়ে হলুদ আর বিয়ের দাওয়াতে বাঙালি ঐতিহ্যের সাজ।"
+    },
+    {
+      "id": "frock",
+      "name": "পারসিয়ান / পাকিস্তানি ফ্রক",
+      "nameEn": "Persian / Pakistani Frock",
+      "note": "পার্টি ও অনুষ্ঠানে",
+      "price": "৳২,৫০০–৫,০০০",
+      "image": "images/categories/category-frock.jpg",
+      "description": "লম্বা ঘেরের আনারকলি, পারসিয়ান ও পাকিস্তানি ফ্রক — পার্টি, ঈদ আর বিয়েবাড়ির জন্য ঝলমলে সাজ।"
+    },
+    {
+      "id": "lehenga",
+      "name": "লেহেঙ্গা",
+      "nameEn": "Lehenga",
+      "note": "বিয়ে ও রিসেপশনে",
+      "price": "৳৭,৫০০–১৫,০০০",
+      "image": "images/categories/category-lehenga.jpg",
+      "description": "বধূ লেহেঙ্গা থেকে মেহেদি-হলুদের লেহেঙ্গা — জরি, সিকোয়েন্স ও সুতোর ভারী কাজ, বড় ঘের আর নেট ওড়না।"
+    },
+    {
+      "id": "gown",
+      "name": "গাউন",
+      "nameEn": "Gown",
+      "note": "পার্টি ও সন্ধ্যায়",
+      "price": "৳৩,৫০০–৫,৫০০",
+      "image": "images/categories/category-gown.jpg",
+      "description": "নেট, টিউল ও সিকোয়েন্সের পার্টি গাউন — জন্মদিন, রিসেপশন আর সন্ধ্যার অনুষ্ঠানে এলিগেন্ট লুক।"
+    }
+  ]
+}

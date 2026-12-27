@@ -1,0 +1,23 @@
+# Raw product photos/videos: large, not used by the site
+/images/output/
+
+# Local backups
+/_backup/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and logs
+node_modules/
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+.claude/settings.local.json
