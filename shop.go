@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"golang.org/x/sync/errgroup"
 )
 
 const freeSize = "ফ্রি সাইজ"
@@ -26,17 +28,15 @@ type Shop struct {
 }
 
 func (a *App) loadShop(r *http.Request) (*Shop, error) {
-	ctx := r.Context()
-	settings, err := a.db.Settings(ctx)
-	if err != nil {
-		return nil, err
-	}
-	cats, err := a.db.Categories(ctx)
-	if err != nil {
-		return nil, err
-	}
-	products, err := a.db.Products(ctx)
-	if err != nil {
+	// Asked at the same time, because the database may be far away.
+	var settings map[string]string
+	var cats []Category
+	var products []Product
+	jobs, ctx := errgroup.WithContext(r.Context())
+	jobs.Go(func() (err error) { settings, err = a.db.Settings(ctx); return })
+	jobs.Go(func() (err error) { cats, err = a.db.Categories(ctx); return })
+	jobs.Go(func() (err error) { products, err = a.db.Products(ctx); return })
+	if err := jobs.Wait(); err != nil {
 		return nil, err
 	}
 	products = slices.DeleteFunc(products, func(p Product) bool { return p.Hidden })

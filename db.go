@@ -49,7 +49,15 @@ func openDB(ctx context.Context, url string) (*DB, error) {
 	if url == "" {
 		return nil, errors.New("set DATABASE_URL (see .env.example)")
 	}
-	pool, err := pgxpool.New(ctx, url)
+	config, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, errors.New("DATABASE_URL is not a valid address; if the password has special characters, make a new one with only letters and numbers")
+	}
+	if config.ConnConfig.Port == 6543 {
+		return nil, errors.New("DATABASE_URL uses Supabase's transaction pooler (port 6543); copy the Session pooler address (port 5432) instead")
+	}
+	config.MaxConns = min(config.MaxConns, 8) // Supabase's small plans allow few connections
+	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
 		return nil, err
 	}

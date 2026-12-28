@@ -443,7 +443,9 @@ body.hero-light .hero__scroll { color: var(--maroon); }
 .page-hero .alpona-line { margin: 12px auto 0; }
 .page-hero__mandala { position: absolute; width: 640px; left: 50%; top: 50%; transform: translate(-50%, -50%); color: rgba(107, 15, 20, .06); z-index: -1; animation: spin 80s linear infinite; }
 
-.toolbar { position: sticky; top: var(--nav-h); z-index: 20; background: rgba(253, 247, 235, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 14px 0; border-bottom: 1px solid var(--line); margin-bottom: 34px; }
+.toolbar { position: sticky; top: var(--nav-h); z-index: 20; background: rgba(253, 247, 235, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 14px 0; border-bottom: 1px solid var(--line); margin-bottom: 34px; transition: top .4s var(--ease); }
+/* the menu hides while scrolling down: the search bar takes its place */
+.nav.is-hidden ~ #view .toolbar { top: 0; }
 .toolbar__in { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .toolbar .chips { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .toolbar .chips::-webkit-scrollbar { display: none; }

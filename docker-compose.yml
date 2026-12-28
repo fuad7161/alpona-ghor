@@ -1,5 +1,6 @@
-# "make db" starts only the database, for working on this computer.
-# "make up" starts the database and the shop together, for a server.
+# The shop's own database is on Supabase (DATABASE_URL in .env).
+# "make db" starts a local database, used by the tests.
+# "make up" starts the shop, for a server.
 name: alpona-ghor
 services:
   db:
@@ -8,7 +9,7 @@ services:
     environment:
       POSTGRES_USER: alpona
       POSTGRES_DB: alpona
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: local-only # reachable from this computer only; holds test data
     ports:
       - "127.0.0.1:5439:5432" # this computer only
     volumes:
@@ -19,14 +20,10 @@ services:
       retries: 20
 
   app:
-    profiles: [server]
     build: .
     restart: unless-stopped
-    depends_on:
-      db: { condition: service_healthy }
     env_file: .env
     environment:
-      DATABASE_URL: postgres://alpona:${POSTGRES_PASSWORD}@db:5432/alpona
       PORT: "8084"
     ports:
       - "127.0.0.1:8084:8084" # put a web server with HTTPS (Caddy, nginx, Cloudflare Tunnel) in front

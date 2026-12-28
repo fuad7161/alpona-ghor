@@ -1,11 +1,11 @@
 # আলপনা ঘর (Alpona Ghor)
 
-The shop and its admin portal in one Go program. Pages are Go templates with htmx, content is in PostgreSQL, and photos and video are in a private Backblaze B2 bucket.
+The shop and its admin portal in one Go program. Pages are Go templates with htmx, content is in PostgreSQL on Supabase, and photos and video are in a private Backblaze B2 bucket.
 
 ## Start it
 You need Go 1.25+ and Docker.
 
-1. `cp .env.example .env` and fill it in.
+1. Create a project on supabase.com, then `cp .env.example .env` and fill it in. For `DATABASE_URL`, press **Connect** in Supabase and copy the **Session pooler** address (port 5432), adding `?sslmode=require`.
 2. `make import`: first time only. Fills the empty database and uploads the site's pictures.
 3. `make run`, then open http://localhost:8084. The admin is at http://localhost:8084/admin.
 
@@ -38,15 +38,15 @@ Changes show on the next page view. A few small labels (such as "সাইজ" a
 | `static/` | CSS, JavaScript, logos |
 | `seed/`, `import.go` | Starting content, used only by `make import` |
 
-`make test` runs the tests in a separate database.
+`make test` runs the tests in a local Docker database, never in Supabase.
 
 ## Put it online
 On a server with Docker: copy the project and `.env`, then
 ```bash
-docker compose --profile server up -d --build
-docker compose --profile server run --rm app /alpona-ghor import   # only for a new, empty database
+make up
+docker compose run --rm app /alpona-ghor import   # only for a new, empty database
 ```
 - It listens on `127.0.0.1:8084`. Put HTTPS in front (Caddy, nginx or Cloudflare Tunnel) and pass on the `Host` and `X-Forwarded-Proto` headers.
 - Set the website address in **Shop & contact**. `sitemap.xml` and `robots.txt` are made automatically.
-- The database holds all your content, so back it up. The photos are in Backblaze.
-- A new server with an empty database starts from `seed/`, not from your later edits. Move the database to keep those.
+- The database holds all your content, so back it up. Check which backups your Supabase plan includes. The photos are in Backblaze.
+- A new server with an empty database starts from `seed/`, not from your later edits. Use the same `DATABASE_URL` to keep those.

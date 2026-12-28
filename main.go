@@ -41,6 +41,9 @@ func run() error {
 	if len(os.Args) > 1 {
 		command = os.Args[1]
 	}
+	if command == "migrate" { // openDB has just done it
+		return nil
+	}
 	if command == "reset-password" {
 		return resetPassword(ctx, db)
 	}
@@ -54,7 +57,7 @@ func run() error {
 	case "import":
 		return importSeed(ctx, db, bucket, env("SEED_DIR", "seed"))
 	default:
-		return errors.New("usage: alpona-ghor [import | reset-password]")
+		return errors.New("usage: alpona-ghor [import | migrate | reset-password]")
 	}
 
 	app := &App{db: db, files: diskCache{bucket, env("MEDIA_CACHE_DIR", "cache")}, adminToken: os.Getenv("ADMIN_TOKEN")}
