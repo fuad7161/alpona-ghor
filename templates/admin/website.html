@@ -11,7 +11,8 @@
   <div class="what"><a href="/admin/categories/{{.ID}}"><strong>{{.Name}}</strong></a><small>{{.ID}}{{with .NameEn}} · {{.}}{{end}}</small></div>
   <div class="acts" hx-target="#items"><span class="order">
     <button type="button" hx-post="/admin/categories/{{.ID}}/move/up" aria-label="Move {{.Name}} up">↑</button>
-    <button type="button" hx-post="/admin/categories/{{.ID}}/move/down" aria-label="Move {{.Name}} down">↓</button></span></div>
+    <button type="button" hx-post="/admin/categories/{{.ID}}/move/down" aria-label="Move {{.Name}} down">↓</button></span>
+    <button type="button" class="danger remove" hx-delete="/admin/categories/{{.ID}}" hx-confirm="Delete the collection “{{.Name}}”?" title="Delete" aria-label="Delete {{.Name}}">{{icon "trash"}}</button></div>
 </li>{{else}}<li class="none">No collections yet.</li>{{end}}
 </ul>
 {{end}}
@@ -47,7 +48,8 @@
   <div class="what"><a href="/admin/slides/{{.ID}}"><strong>{{or .Heading .Script "Slide without a title"}} {{if .Heading}}{{.Script}}{{end}}</strong></a><small>{{.Kicker}}{{if .Hidden}} · hidden{{end}}</small></div>
   <div class="acts" hx-target="#items"><span class="order">
     <button type="button" hx-post="/admin/slides/{{.ID}}/move/up" aria-label="Move up">↑</button>
-    <button type="button" hx-post="/admin/slides/{{.ID}}/move/down" aria-label="Move down">↓</button></span></div>
+    <button type="button" hx-post="/admin/slides/{{.ID}}/move/down" aria-label="Move down">↓</button></span>
+    <button type="button" class="danger remove" hx-delete="/admin/slides/{{.ID}}" hx-confirm="Delete this slide?" title="Delete" aria-label="Delete slide">{{icon "trash"}}</button></div>
 </li>{{else}}<li class="none">No slides. The home page starts with the next section.</li>{{end}}
 </ul>
 {{end}}

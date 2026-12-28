@@ -136,6 +136,9 @@ func goTo(w http.ResponseWriter, url string) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// inList reports whether a button in a list was pressed, so only the list is sent back.
+func inList(r *http.Request) bool { return r.Header.Get("HX-Target") == "items" }
+
 type AdminPage struct {
 	Title, Active, Body string
 	Groups              []Group
@@ -347,6 +350,10 @@ func (a *App) deleteProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.removeFiles(r.Context(), append(p.Images, p.Video)...)
+	if inList(r) {
+		a.productRows(w, r, nil)
+		return
+	}
 	goTo(w, "/admin/products")
 }
 
@@ -529,6 +536,10 @@ func (a *App) deleteCategory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.dropUnused(r.Context(), c.Image)
+	if inList(r) {
+		a.categoryRows(w, r, nil)
+		return
+	}
 	goTo(w, "/admin/categories")
 }
 
@@ -639,6 +650,10 @@ func (a *App) deleteSlide(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.dropUnused(r.Context(), s.Image)
+	if inList(r) {
+		a.slideRows(w, r, nil)
+		return
+	}
 	goTo(w, "/admin/slides")
 }
 

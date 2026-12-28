@@ -66,6 +66,7 @@ label small, .picker small { display: block; font-weight: 400; margin-top: 4px; 
 .pill { min-height: 34px; padding: 3px 11px; border-radius: 99px; font-size: .86rem; color: var(--bad); white-space: nowrap; }
 .pill.on { color: var(--ok); }
 .order { display: inline-flex; gap: 4px; } .order button { min-height: 34px; min-width: 34px; padding: 2px 6px; }
+.remove { min-height: 34px; min-width: 34px; padding: 2px 6px; margin-left: 6px; }
 .none { color: var(--muted); }
 
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; margin-bottom: 14px; }

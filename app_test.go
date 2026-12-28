@@ -341,6 +341,12 @@ func testProducts(s *site) {
 	if w := s.do("DELETE", "/admin/products/p35", nil); w.Code != 204 || s.bucket.has(second) {
 		s.Errorf("delete product: %d", w.Code)
 	}
+	w = s.do("DELETE", "/admin/products/p34?q=&cat=saree", nil, "HX-Request", "true", "HX-Target", "items") // from the list, which stays filtered
+	if w.Code != 200 {
+		s.Errorf("delete from the list: %d", w.Code)
+	}
+	s.contains(w.Body.String(), "5 of 33 products", `hx-delete="/admin/products/p01"`)
+	s.lacks(w.Body.String(), "p34")
 }
 
 // formOf returns the values a settings page would send when saved unchanged.

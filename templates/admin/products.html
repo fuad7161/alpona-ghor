@@ -24,6 +24,7 @@
       <button type="button" hx-post="/admin/products/{{.ID}}/move/up" title="Move up" aria-label="Move {{.Name}} up">↑</button>
       <button type="button" hx-post="/admin/products/{{.ID}}/move/down" title="Move down" aria-label="Move {{.Name}} down">↓</button>
     </span>{{end}}
+    <button type="button" class="danger remove" hx-delete="/admin/products/{{.ID}}" hx-confirm="Delete “{{.Name}}” ({{.ID}}) and all its photos? This can't be undone. To only take it off the site, press Cancel and use Visible / Hidden." title="Delete" aria-label="Delete {{.Name}}">{{icon "trash"}}</button>
   </div>
 </li>{{else}}<li class="none">No products found.</li>{{end}}
 </ul>
