@@ -56,12 +56,6 @@
 
   /* ---------- Things that live on every page ---------- */
   function initGlobal() {
-    const S = AG.data.S;
-    const footer = $(".footer");
-    if (footer && !$(".footer__mark", footer)) footer.insertAdjacentHTML("afterbegin", `<div class="footer__mark" aria-hidden="true">${esc(S.brandBn)}</div>`);
-
-    $$(".rail-nav button, .head__more").forEach((b) => magnetic(b, 0.3, 6));
-
     if (!animate) return;
     gsap.matchMedia().add(DESKTOP, () => {
       gsap.fromTo(".footer__mark", { yPercent: 35 }, {
@@ -72,40 +66,48 @@
     window.addEventListener("load", () => ScrollTrigger.refresh());
   }
 
-  /* ---------- Home ---------- */
-  function initHome() {
-    stats();
-    heroFloats();
+  /* ---------- Home ----------
+     Runs each time the home page is shown. "leaving" fires when the visitor goes
+     to another view, and everything started here is stopped again. */
+  function initHome(leaving) {
+    heroFloats(leaving);
     ctaGlow();
     $$(".hero__text .btn").forEach((b) => magnetic(b));
 
     if (!animate) return;
     const mm = gsap.matchMedia();
+    const counters = gsap.context(stats);
+    leaving.addEventListener("abort", () => { mm.revert(); counters.revert(); });
 
     // Parallax depth in the hero: photo drifts slower than the text, floating cards faster.
     mm.add(DESKTOP, () => {
-      const st = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
-      gsap.to(".hero__slide", { yPercent: 14, ease: "none", scrollTrigger: st });
-      gsap.to(".hero__content .wrap", { y: -110, opacity: 0.15, ease: "none", scrollTrigger: { ...st } });
-      gsap.to(".hero-float--peek", { y: -170, ease: "none", scrollTrigger: { ...st } });
-      gsap.to(".hero-float--chip", { y: -90, ease: "none", scrollTrigger: { ...st } });
-      gsap.to(".hero__dots, .hero__scroll", { opacity: 0, ease: "none", scrollTrigger: { ...st, end: "30% top" } });
+      if ($(".hero")) {
+        const st = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
+        gsap.to(".hero__slide", { yPercent: 14, ease: "none", scrollTrigger: st });
+        gsap.to(".hero__content .wrap", { y: -110, opacity: 0.15, ease: "none", scrollTrigger: { ...st } });
+        gsap.to(".hero-float--peek", { y: -170, ease: "none", scrollTrigger: { ...st } });
+        gsap.to(".hero-float--chip", { y: -90, ease: "none", scrollTrigger: { ...st } });
+        gsap.to(".hero__dots, .hero__scroll", { opacity: 0, ease: "none", scrollTrigger: { ...st, end: "30% top" } });
+      }
 
       // Story: the video frame opens up, the GIF drifts inside its arch, the emblem turns.
-      gsap.fromTo(".video-box", { clipPath: "inset(7% 6% 7% 6% round 24px)" }, {
-        clipPath: "inset(0% 0% 0% 0% round 24px)", ease: "none",
-        scrollTrigger: { trigger: ".story", start: "top 85%", end: "top 20%", scrub: 0.6 },
-      });
-      gsap.fromTo(".gif-card img", { yPercent: -6, scale: 1.14 }, {
-        yPercent: 6, scale: 1.14, ease: "none",
-        scrollTrigger: { trigger: ".gif-card", start: "top bottom", end: "bottom top", scrub: true },
-      });
-      gsap.to(".story__emblem", { rotate: 75, ease: "none", scrollTrigger: { trigger: ".story", start: "top bottom", end: "bottom top", scrub: true } });
-      gsap.to(".cta__mandala", { rotate: -60, ease: "none", scrollTrigger: { trigger: ".cta", start: "top bottom", end: "bottom top", scrub: true } });
+      if ($(".story")) {
+        gsap.fromTo(".video-box", { clipPath: "inset(7% 6% 7% 6% round 24px)" }, {
+          clipPath: "inset(0% 0% 0% 0% round 24px)", ease: "none",
+          scrollTrigger: { trigger: ".story", start: "top 85%", end: "top 20%", scrub: 0.6 },
+        });
+        if ($(".gif-card")) gsap.fromTo(".gif-card img", { yPercent: -6, scale: 1.14 }, {
+          yPercent: 6, scale: 1.14, ease: "none",
+          scrollTrigger: { trigger: ".gif-card", start: "top bottom", end: "bottom top", scrub: true },
+        });
+        gsap.to(".story__emblem", { rotate: 75, ease: "none", scrollTrigger: { trigger: ".story", start: "top bottom", end: "bottom top", scrub: true } });
+      }
+      if ($(".cta")) gsap.to(".cta__mandala", { rotate: -60, ease: "none", scrollTrigger: { trigger: ".cta", start: "top bottom", end: "bottom top", scrub: true } });
     });
 
     // "How to order": the dotted connector fills as you scroll past the steps.
     mm.add("(min-width: 721px)", () => {
+      if (!$(".steps")) return;
       gsap.fromTo(".steps__line i", { scaleX: 0 }, {
         scaleX: 1, ease: "none",
         scrollTrigger: { trigger: ".steps", start: "top 78%", end: "bottom 62%", scrub: 0.5 },
@@ -113,16 +115,11 @@
     });
   }
 
-  /* At-a-glance numbers: filled from the JSON and counted up once when they come into view. */
+  /* At-a-glance numbers: counted up once when they come into view. */
   function stats() {
-    const { P, C } = AG.data;
-    const vals = { products: P.length >= 20 ? Math.floor(P.length / 10) * 10 : P.length, categories: C.length };
     $$("[data-stat]").forEach((el) => {
-      const key = el.dataset.stat;
-      const n = key in vals ? vals[key] : Number(key);
+      const n = Number(el.dataset.stat);
       if (!Number.isFinite(n)) return;
-      el.textContent = AG.bn(n);
-      if (!animate) return;
       // reserve the final width so nothing shifts while counting
       el.style.display = "inline-block";
       el.style.minWidth = el.getBoundingClientRect().width + "px";
@@ -139,40 +136,32 @@
 
   /* Floating cards over the hero (wide screens): a product from the current slide's
      collection, plus a delivery chip. Both bob gently and follow the mouse a little. */
-  function heroFloats() {
+  function heroFloats(leaving) {
     const hero = $(".hero");
     if (!hero || $(".hero-float", hero)) return;
-    const { P } = AG.data;
-    const used = new Set();
-    const picks = $$(".hero__text").map((t) => {
-      const a = $("a[href]", t);
-      const c = a ? new URL(a.getAttribute("href"), location.href).searchParams.get("cat") : null;
-      const pool = P.filter((p) => p.inStock && (!c || p.category === c));
-      const ranked = [...pool.filter((p) => p.badge === "hot"), ...pool.filter((p) => p.badge === "new"), ...pool];
-      const pick = ranked.find((p) => !used.has(p.id)) || ranked[0] || null;
-      if (pick) used.add(pick.id);
-      return pick;
-    });
+    const { chip: note, label, peeks } = JSON.parse($("#heroFloats").textContent);
 
     hero.insertAdjacentHTML("beforeend", `
       <div class="hero-float hero-float--chip" data-depth="22"><div class="hero-float__bob">
-        <div class="hero-chip"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>ক্যাশ অন ডেলিভারি · সারা দেশে</div>
+        <div class="hero-chip"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>${esc(note)}</div>
       </div></div>
       <div class="hero-float hero-float--peek" data-depth="12"><div class="hero-float__bob">
-        <a class="hero-peek" href="./"></a>
+        <a class="hero-peek" href="/"></a>
       </div></div>`);
     const peek = $(".hero-peek", hero), chip = $(".hero-chip", hero);
+    if (!note) chip.style.display = "none";
 
     const fill = (i) => {
-      const p = picks[i];
+      const p = peeks[i];
       peek.parentElement.hidden = !p;
       if (!p) return;
-      peek.href = AG.href.product(p.id);
-      peek.setAttribute("aria-label", `${p.name} — ${AG.money(p.price)}`);
-      peek.innerHTML = `<span class="hero-peek__img"><img src="${esc(p.images[0])}" alt="" decoding="async" width="62" height="78"></span>
-        <span class="hero-peek__txt"><small>এই কালেকশন থেকে</small><b>${esc(p.name)}</b><span>${AG.money(p.price)}</span></span>
+      peek.href = p.href;
+      peek.setAttribute("aria-label", `${p.name} — ${p.price}`);
+      peek.innerHTML = `<span class="hero-peek__img"><img src="${esc(p.image)}" alt="" decoding="async" width="62" height="78"></span>
+        <span class="hero-peek__txt"><small>${esc(label)}</small><b>${esc(p.name)}</b><span>${esc(p.price)}</span></span>
         <span class="hero-peek__go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
     };
+    if (window.htmx) htmx.process(peek); // so its link loads like the others
     const current = () => Math.max(0, $$(".hero__slide").findIndex((s) => s.classList.contains("active")));
     fill(current());
     // enter after the headline and button have landed
@@ -185,7 +174,7 @@
       clearTimeout(swapT);
       peek.classList.add("swap");
       swapT = setTimeout(() => { fill(e.detail.index); peek.classList.remove("swap"); }, 450);
-    });
+    }, { signal: leaving });
 
     // gentle mouse depth (desktop only); the loop stops itself once settled
     if (!finePointer || reduce) return;
@@ -222,17 +211,17 @@
     });
   }
 
-  /* ---------- Wire up to app.js's router ---------- */
-  let globalDone = false, homeDone = false;
+  /* ---------- Wire up to app.js ---------- */
+  let globalDone = false, leave = null;
   function onRoute(view) {
-    if (!AG.data) return;
     if (!globalDone) { globalDone = true; initGlobal(); }
-    if (view === "home" && !homeDone) { homeDone = true; initHome(); }
+    $$(".rail-nav button, .head__more").forEach((b) => magnetic(b, 0.3, 6));
+    if (view === "home") initHome((leave = new AbortController()).signal);
     // page height changes with every view: re-measure scroll positions
     if (lenis) lenis.resize();
     if (animate) requestAnimationFrame(() => ScrollTrigger.refresh());
   }
+  document.addEventListener("ag:leave", () => { leave?.abort(); leave = null; });
   document.addEventListener("ag:route", (e) => onRoute(e.detail.view));
-  // app.js may have finished loading before this file ran
-  if (AG.data && $(".nav")) onRoute(document.body.dataset.page);
+  if (AG.view) onRoute(AG.view); // app.js runs before this file
 })();

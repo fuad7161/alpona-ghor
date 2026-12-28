@@ -1,0 +1,46 @@
+{{define "shop"}}
+<div data-view="shop">
+  <main>
+    <section class="page-hero">
+      {{mandala "page-hero__mandala"}}
+      <div class="wrap">
+        <span class="head__eyebrow">{{.S.brand_bn}}</span>
+        <h1 id="shopTitle">{{.Heading}}</h1>
+        {{template "alpona-line"}}
+        <p class="page-hero__intro" id="shopIntro">{{.Intro}}</p>
+      </div>
+    </section>
+
+    <form class="toolbar" id="shopForm" action="/" method="get" hx-get="/" hx-boost="false" hx-target="#shopResults" hx-swap="innerHTML"
+          hx-trigger="submit, change from:#sort, input changed delay:250ms from:#q" hx-sync="this:replace">
+      <input type="hidden" name="page" value="shop">
+      <input type="hidden" name="cat" value="{{.CatID}}">
+      <div class="wrap toolbar__in">
+        <div class="chips" id="catChips"><button type="button" class="chip{{if not .CatID}} active{{end}}" data-cat="">{{.S.shop_all}}</button>{{range .Cats}}<button type="button" class="chip{{if eq .ID $.CatID}} active{{end}}" data-cat="{{.ID}}">{{.Name}}</button>{{end}}</div>
+        <div class="toolbar__right">
+          <label class="search">{{icon "search"}}<span class="sr-only">খুঁজুন</span><input id="q" name="q" type="search" value="{{.Query}}" placeholder="{{.S.shop_search}}" autocomplete="off"></label>
+          <select class="select" id="sort" name="sort" aria-label="সাজান">
+            <option value="">সাজান</option>
+            <option value="new" {{selected .Sort "new"}}>নতুন আগে</option>
+            <option value="low" {{selected .Sort "low"}}>দাম: কম → বেশি</option>
+            <option value="high" {{selected .Sort "high"}}>দাম: বেশি → কম</option>
+          </select>
+        </div>
+      </div>
+    </form>
+
+    <div class="wrap" id="shopResults">{{template "result-list" .}}</div>
+  </main>
+</div>
+{{end}}
+
+{{define "result-list"}}
+      <p class="result-count" id="resultCount">{{.Count}}</p>
+      <div class="grid" id="shopGrid">{{range .List}}{{template "card" .}}{{else}}<div class="empty-state">{{.S.shop_empty}}</div>{{end}}</div>
+{{end}}
+
+{{/* What the category buttons, search box and sorting receive. */}}
+{{define "results"}}<title>{{.Title}}</title>{{template "result-list" .}}
+<h1 id="shopTitle" hx-swap-oob="true">{{.Heading}}</h1>
+<p class="page-hero__intro" id="shopIntro" hx-swap-oob="true">{{.Intro}}</p>
+{{end}}

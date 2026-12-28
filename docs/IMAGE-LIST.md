@@ -1,5 +1,7 @@
 # Image checklist — আলপনা ঘর
 
+> Old checklist from the static version. Photos are now changed in the admin; this is kept for the photo sizes and Pexels credits.
+
 Replace each file with your real photo, **using exactly the same file name and folder**. Then refresh the site.
 - Format: `.jpg`. If you have a `.png` or `.webp` file, convert it to `.jpg` first, or change the path in `data/products.json`.
 - Compress every photo at https://squoosh.app (aim for under 200 KB, or under 400 KB for banners).

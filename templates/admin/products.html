@@ -1,0 +1,81 @@
+{{define "products"}}
+<div class="title"><h1>Products</h1><a class="button primary" href="/admin/products/new">Add a product</a></div>
+<form id="filter" class="filter" action="/admin/products" hx-get="/admin/products" hx-boost="false" hx-target="#items" hx-trigger="submit, change, input changed delay:250ms from:#q" hx-sync="this:replace">
+  <input id="q" type="search" name="q" value="{{.Q}}" placeholder="Search by name, code or tag" aria-label="Search">
+  <select name="cat" aria-label="Collection"><option value="">All collections</option>{{range .Categories}}<option value="{{.ID}}" {{selected .ID $.Cat}}>{{.Name}}</option>{{end}}</select>
+</form>
+<div id="items">{{template "product-rows" .}}</div>
+{{end}}
+
+{{define "product-rows"}}
+<p class="hint">{{len .Items}} of {{.Total}} products.{{if .Filtered}} Clear the search to change the order.{{else}} The order here is the order on the site.{{end}}</p>
+<ul class="items">
+{{range $i, $p := .Items}}<li{{if .Hidden}} class="dim"{{end}}>
+  <a class="thumb" href="/admin/products/{{.ID}}" tabindex="-1" aria-hidden="true">{{if .Images}}<img src="{{media (index .Images 0)}}" alt="" loading="lazy">{{end}}</a>
+  <div class="what">
+    <a href="/admin/products/{{.ID}}"><strong>{{.Name}}</strong></a>
+    <small>{{.ID}} · {{$.CatName .Category}} · ৳{{.Price}}{{if gt .OldPrice .Price}} <del>৳{{.OldPrice}}</del>{{end}} · {{len .Images}} photos{{if .Video}} + video{{end}}{{with .Badge}} · {{.}}{{end}}</small>
+  </div>
+  <div class="acts" hx-target="#items" hx-include="#filter">
+    <button type="button" class="pill{{if .InStock}} on{{end}}" hx-post="/admin/products/{{.ID}}/toggle/stock" aria-label="{{.Name}}: change stock">{{if .InStock}}In stock{{else}}Sold out{{end}}</button>
+    <button type="button" class="pill{{if not .Hidden}} on{{end}}" hx-post="/admin/products/{{.ID}}/toggle/hidden" aria-label="{{.Name}}: show or hide">{{if .Hidden}}Hidden{{else}}Visible{{end}}</button>
+    {{if not $.Filtered}}<span class="order">
+      <button type="button" hx-post="/admin/products/{{.ID}}/move/top" title="Move to the top" aria-label="Move {{.Name}} to the top">⤒</button>
+      <button type="button" hx-post="/admin/products/{{.ID}}/move/up" title="Move up" aria-label="Move {{.Name}} up">↑</button>
+      <button type="button" hx-post="/admin/products/{{.ID}}/move/down" title="Move down" aria-label="Move {{.Name}} down">↓</button>
+    </span>{{end}}
+  </div>
+</li>{{else}}<li class="none">No products found.</li>{{end}}
+</ul>
+{{end}}
+
+{{define "product-form"}}
+<p class="back"><a href="/admin/products">← Products</a></p>
+<div class="title"><h1>{{if .New}}New product{{else}}{{.P.Name}}{{end}}</h1>{{if not .New}}<a class="button" href="{{.P.Link}}" target="_blank" hx-boost="false">View ↗</a>{{end}}</div>
+{{if .New}}<p class="hint">Save the details first. Then you can add photos.</p>
+{{else}}<section class="card"><h2>Photos and video</h2>{{template "product-media" .P}}</section>{{end}}
+
+<form class="card" data-guard hx-post="/admin/products{{if not .New}}/{{.P.ID}}{{end}}" hx-swap="none">
+  <h2>Details</h2>
+  <div class="grid">
+    {{if .New}}<label>Product code <input name="id" value="{{.P.ID}}" pattern="[a-z0-9][a-z0-9\-]*" maxlength="64" required><small>Small letters, numbers and -. It is part of the product's link and can't be changed later.</small></label>{{end}}
+    <label>Name (Bangla) <input name="name" value="{{.P.Name}}" required></label>
+    <label>Name (English) <input name="name_en" value="{{.P.NameEn}}"></label>
+    <label>Collection <select name="category" required><option value="">Choose…</option>{{range .Categories}}<option value="{{.ID}}" {{selected .ID $.P.Category}}>{{.Name}}</option>{{end}}</select></label>
+    <label>Price (৳) <input name="price" inputmode="numeric" value="{{if not .New}}{{.P.Price}}{{end}}" required></label>
+    <label>Old price (৳) <input name="old_price" inputmode="numeric" value="{{with .P.OldPrice}}{{.}}{{end}}"><small>Optional. Shown crossed out.</small></label>
+    <label>Badge <select name="badge"><option value="">None</option><option value="new" {{selected .P.Badge "new"}}>New: shown in New arrivals</option><option value="hot" {{selected .P.Badge "hot"}}>Popular: shown in Popular products</option><option value="sale" {{selected .P.Badge "sale"}}>Sale</option></select></label>
+    <label>Fabric <input name="fabric" value="{{.P.Fabric}}"></label>
+    <label>Sizes <input name="sizes" value="{{join .P.Sizes ", "}}"><small>Separate with commas.</small></label>
+    <label>Colours <input name="colors" value="{{join .P.Colors ", "}}"><small>Separate with commas.</small></label>
+    <label class="wide">Description <textarea name="description" rows="4">{{.P.Description}}</textarea></label>
+    <label class="wide">Care instructions <textarea name="care" rows="2">{{.P.Care}}</textarea><small>Optional. Leave empty to use the general text.</small></label>
+    <label class="wide">Search words <input name="tags" value="{{join .P.Tags ", "}}"><small>Separate with commas. Bangla and English both work.</small></label>
+    <label class="check"><input type="checkbox" name="in_stock" {{checked .P.InStock}}> In stock</label>
+    <label class="check"><input type="checkbox" name="hidden" {{checked .P.Hidden}}> Hide from the shop</label>
+  </div>
+  <div class="save"><button class="primary">{{if .New}}Save and add photos{{else}}Save{{end}}</button>
+  {{if not .New}}<button type="button" class="danger" hx-delete="/admin/products/{{.P.ID}}" hx-params="none" hx-confirm="Delete “{{.P.Name}}” and all its photos? This can't be undone.">Delete product</button>{{end}}</div>
+</form>
+{{end}}
+
+{{define "product-media"}}
+<div id="media" hx-target="#media" hx-swap="outerHTML">
+  <div class="photos">
+  {{range $i, $key := .Images}}<figure>
+    <img src="{{media $key}}" alt="Photo {{add $i 1}}" loading="lazy">
+    <figcaption>{{if $i}}<button type="button" hx-post="/admin/products/{{$.ID}}/media/{{base $key}}/main">Make main</button>{{else}}<strong>Main photo</strong>{{end}}
+      <span class="order">{{if $i}}<button type="button" hx-post="/admin/products/{{$.ID}}/media/{{base $key}}/left" aria-label="Move photo {{add $i 1}} left">←</button>{{end}}
+      {{if lt (add $i 1) (len $.Images)}}<button type="button" hx-post="/admin/products/{{$.ID}}/media/{{base $key}}/right" aria-label="Move photo {{add $i 1}} right">→</button>{{end}}
+      <button type="button" class="danger" hx-delete="/admin/products/{{$.ID}}/media/{{base $key}}" hx-confirm="Delete this photo?" aria-label="Delete photo {{add $i 1}}">{{icon "trash"}}</button></span></figcaption>
+  </figure>{{end}}
+  {{with .Video}}<figure>
+    <video src="{{media .}}" controls preload="metadata"></video>
+    <figcaption><strong>Video</strong><span class="order"><button type="button" class="danger" hx-delete="/admin/products/{{$.ID}}/media/{{base .}}" hx-confirm="Delete this video?" aria-label="Delete video">{{icon "trash"}}</button></span></figcaption>
+  </figure>{{end}}
+  {{if and (not .Images) (not .Video)}}<p class="none">No photos yet.</p>{{end}}
+  </div>
+  <label class="button">Add photos or a video<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4" data-media="/admin/products/{{.ID}}/media"{{if .Video}} data-has-video{{end}}></label>
+  <small class="hint">Portrait 4:5 looks best. The first photo is the main one; the second shows on hover. Large photos are made smaller for you. Video: MP4, up to 50 MB.</small>
+</div>
+{{end}}

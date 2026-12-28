@@ -1,0 +1,107 @@
+{{define "categories"}}
+<div class="title"><h1>Collections</h1><a class="button primary" href="/admin/categories/new">Add a collection</a></div>
+<div id="items">{{template "category-rows" .}}</div>
+{{end}}
+
+{{define "category-rows"}}
+<p class="hint">The order here is the order on the site.</p>
+<ul class="items">
+{{range .}}<li>
+  <a class="thumb" href="/admin/categories/{{.ID}}" tabindex="-1" aria-hidden="true">{{with .Image}}<img src="{{media .}}" alt="" loading="lazy">{{end}}</a>
+  <div class="what"><a href="/admin/categories/{{.ID}}"><strong>{{.Name}}</strong></a><small>{{.ID}}{{with .NameEn}} · {{.}}{{end}}</small></div>
+  <div class="acts" hx-target="#items"><span class="order">
+    <button type="button" hx-post="/admin/categories/{{.ID}}/move/up" aria-label="Move {{.Name}} up">↑</button>
+    <button type="button" hx-post="/admin/categories/{{.ID}}/move/down" aria-label="Move {{.Name}} down">↓</button></span></div>
+</li>{{else}}<li class="none">No collections yet.</li>{{end}}
+</ul>
+{{end}}
+
+{{define "category-form"}}
+<p class="back"><a href="/admin/categories">← Collections</a></p>
+<h1>{{if .New}}New collection{{else}}{{.C.Name}}{{end}}</h1>
+<form class="card" data-guard hx-post="/admin/categories{{if not .New}}/{{.C.ID}}{{end}}" hx-swap="none">
+  <div class="grid">
+    {{if .New}}<label>ID <input name="id" pattern="[a-z0-9][a-z0-9\-]*" maxlength="64" placeholder="party-wear" required><small>Small letters, numbers and -. Used in links; can't be changed later.</small></label>{{end}}
+    <label>Name (Bangla) <input name="name" value="{{.C.Name}}" required></label>
+    <label>Name (English) <input name="name_en" value="{{.C.NameEn}}"></label>
+    <label>Short note <input name="note" value="{{.C.Note}}"></label>
+    <label>Price range (text) <input name="price_text" value="{{.C.PriceText}}" placeholder="৳১,০০০–২,৫০০"></label>
+    <label class="wide">Description <textarea name="description" rows="3">{{.C.Description}}</textarea><small>Shown at the top of the collection's page and used by Google.</small></label>
+    {{template "setting" (picture "image" "Picture" .C.Image "Portrait, like the current ones.")}}
+  </div>
+  <div class="save"><button class="primary">Save</button>
+  {{if not .New}}<button type="button" class="danger" hx-delete="/admin/categories/{{.C.ID}}" hx-params="none" hx-confirm="Delete the collection “{{.C.Name}}”?">Delete collection</button>{{end}}</div>
+</form>
+{{end}}
+
+{{define "slides"}}
+<div class="title"><h1>Hero slides</h1><a class="button primary" href="/admin/slides/new">Add a slide</a></div>
+<div id="items">{{template "slide-rows" .}}</div>
+{{end}}
+
+{{define "slide-rows"}}
+<p class="hint">The big pictures at the top of the home page, in this order.</p>
+<ul class="items">
+{{range .}}<li{{if .Hidden}} class="dim"{{end}}>
+  <a class="thumb landscape" href="/admin/slides/{{.ID}}" tabindex="-1" aria-hidden="true"><img src="{{media .Image}}" alt="" loading="lazy"></a>
+  <div class="what"><a href="/admin/slides/{{.ID}}"><strong>{{or .Heading .Script "Slide without a title"}} {{if .Heading}}{{.Script}}{{end}}</strong></a><small>{{.Kicker}}{{if .Hidden}} · hidden{{end}}</small></div>
+  <div class="acts" hx-target="#items"><span class="order">
+    <button type="button" hx-post="/admin/slides/{{.ID}}/move/up" aria-label="Move up">↑</button>
+    <button type="button" hx-post="/admin/slides/{{.ID}}/move/down" aria-label="Move down">↓</button></span></div>
+</li>{{else}}<li class="none">No slides. The home page starts with the next section.</li>{{end}}
+</ul>
+{{end}}
+
+{{define "slide-form"}}
+<p class="back"><a href="/admin/slides">← Hero slides</a></p>
+<h1>{{if .New}}New slide{{else}}Edit slide{{end}}</h1>
+<form class="card" data-guard hx-post="/admin/slides{{if not .New}}/{{.S.ID}}{{end}}" hx-swap="none">
+  <div class="grid">
+    {{template "setting" (picture "image" "Picture" .S.Image "Landscape, 1920×1080, with the person towards the right.")}}
+    <fieldset class="wide focus"><legend>Which part of the picture stays visible</legend>
+      <label>Computer <input type="range" name="focus" min="0" max="100" value="{{.S.Focus}}" data-focus="#onDesktop"><span id="onDesktop" class="crop crop--wide">{{with .S.Image}}<img src="{{media .}}" alt="">{{end}}</span></label>
+      <label>Phone <input type="range" name="focus_mobile" min="0" max="100" value="{{.S.FocusMobile}}" data-focus="#onPhone"><span id="onPhone" class="crop crop--tall">{{with .S.Image}}<img src="{{media .}}" alt="">{{end}}</span></label>
+    </fieldset>
+    <label>Small title <input name="kicker" value="{{.S.Kicker}}"></label>
+    <label>Title <input name="heading" value="{{.S.Heading}}"></label>
+    <label>Title, decorative part <input name="script" value="{{.S.Script}}"></label>
+    <label>Picture description <input name="alt" value="{{.S.Alt}}"><small>For screen readers and Google.</small></label>
+    <label>Button text <input name="button_text" value="{{.S.ButtonText}}"><small>Leave empty for no button.</small></label>
+    <label>Button link <input name="button_link" value="{{.S.ButtonLink}}" list="links"><small>Choose a collection or type an address.</small></label>
+    <datalist id="links"><option value="/?page=shop">All products</option>{{range .Categories}}<option value="{{.Link}}">{{.Name}}</option>{{end}}</datalist>
+    <label>Button style <select name="button_style"><option value="light" {{selected .S.ButtonStyle "light"}}>Light</option><option value="primary" {{selected .S.ButtonStyle "primary"}}>Main colour</option></select></label>
+    <label class="check"><input type="checkbox" name="light" {{checked .S.Light}}> The picture is light (use dark text)</label>
+    <label class="check"><input type="checkbox" name="hidden" {{checked .S.Hidden}}> Hide this slide</label>
+  </div>
+  <div class="save"><button class="primary">Save</button>
+  {{if not .New}}<button type="button" class="danger" hx-delete="/admin/slides/{{.S.ID}}" hx-params="none" hx-confirm="Delete this slide?">Delete slide</button>{{end}}</div>
+</form>
+{{end}}
+
+{{define "settings"}}
+<h1>{{.Title}}</h1>
+<p class="hint">{{.Intro}}</p>
+<form data-guard hx-post="/admin/settings/{{.ID}}" hx-swap="none">
+  {{range .Sections}}<section class="card"><h2>{{.Title}}</h2><div class="grid{{if eq (index .Settings 0).Kind "color"}} grid--small{{end}}">
+    {{range .Settings}}{{template "setting" (setting . (index $.Values .Key))}}{{end}}
+  </div></section>{{end}}
+  <div class="save"><button class="primary">Save</button>
+  <button type="button" hx-post="/admin/settings/{{.ID}}/reset" hx-params="none" hx-confirm="Put every text, number and colour on this page back to the original? Pictures stay as they are.">Back to original texts</button></div>
+</form>
+{{end}}
+
+{{define "setting"}}
+{{- if eq .Kind "toggle"}}<label class="check"><input type="checkbox" name="{{.Key}}" value="1" {{checked (on .Value)}}> {{.Label}}</label>
+{{- else if or (eq .Kind "area") (eq .Kind "links")}}<label class="wide">{{.Label}} <textarea name="{{.Key}}" rows="{{if eq .Kind "links"}}6{{else}}4{{end}}">{{.Value}}</textarea>{{with .Help}}<small>{{.}}</small>{{end}}</label>
+{{- else if eq .Kind "color"}}<label>{{.Label}} <input type="color" name="{{.Key}}" value="{{.Value}}"></label>
+{{- else if eq .Kind "number"}}<label>{{.Label}} <input type="number" name="{{.Key}}" value="{{.Value}}" min="1" max="60" required>{{with .Help}}<small>{{.}}</small>{{end}}</label>
+{{- else if or (eq .Kind "image") (eq .Kind "video")}}<div class="picker" data-picker="{{.Kind}}">
+  <span class="label">{{.Label}}</span>
+  <input type="hidden" name="{{.Key}}" value="{{.Value}}">
+  <div class="preview">{{if .Value}}{{if eq .Kind "video"}}<video src="{{media .Value}}" controls preload="metadata"></video>{{else}}<img src="{{media .Value}}" alt="">{{end}}{{end}}</div>
+  <div class="row"><label class="button">Upload<input type="file" aria-label="{{.Label}}" accept="{{if eq .Kind "video"}}video/mp4{{else}}image/jpeg,image/png,image/webp,image/gif{{end}}"></label>
+  {{if .Default}}<button type="button" data-use="{{.Default}}" data-url="{{media .Default}}">Use original</button>{{else}}<button type="button" data-use="" data-url="">Remove</button>{{end}}</div>
+  {{with .Help}}<small>{{.}}</small>{{end}}
+</div>
+{{- else}}<label>{{.Label}} <input name="{{.Key}}" value="{{.Value}}"{{if eq .Kind "phone"}} inputmode="tel"{{end}}>{{with .Help}}<small>{{.}}</small>{{end}}</label>{{end}}
+{{end}}

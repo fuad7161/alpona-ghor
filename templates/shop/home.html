@@ -1,0 +1,180 @@
+{{define "home"}}
+<div data-view="home">
+  {{- if .Slides}}
+  <!-- Hero slider. --pos / --pos-m = where the face is, left→right, on desktop / phone. -->
+  <section class="hero" aria-label="নতুন কালেকশন" style="--hero-dur:{{.S.hero_seconds}}s" data-seconds="{{.S.hero_seconds}}">
+    {{- range $i, $s := .Slides}}
+    <div class="hero__slide{{if .Light}} hero__slide--light{{end}}" style="--pos:{{.Focus}}%;--pos-m:{{.FocusMobile}}%"><img src="{{media .Image}}" alt="{{.Alt}}" {{if $i}}loading="lazy"{{else}}fetchpriority="high"{{end}}></div>
+    {{- end}}
+    <div class="hero__vignette"></div>
+    <div class="hero__flare"></div>
+    <div class="hero__grain"></div>
+
+    <div class="hero__content">
+      <div class="wrap">
+        {{- range $i, $s := .Slides}}
+        <div class="hero__text"{{if $i}} hidden{{end}}>
+          {{with .Kicker}}<span class="hero__kicker">{{.}}</span>{{end}}
+          {{if $i}}<h2 class="h1">{{.Heading}}<span class="script">{{.Script}}</span></h2>{{else}}<h1>{{.Heading}}<span class="script">{{.Script}}</span></h1>{{end}}
+          {{if .ButtonText}}<a class="btn btn--{{.ButtonStyle}}" href="{{.ButtonLink}}">{{.ButtonText}} {{icon "right"}}</a>{{end}}
+        </div>
+        {{- end}}
+      </div>
+    </div>
+    <div class="hero__dots">{{range $i, $s := .Slides}}<button aria-label="স্লাইড {{bn (printf "%d" (add $i 1))}}"></button>{{end}}</div>
+    <div class="hero__scroll">{{.S.hero_scroll}}</div>
+    <script type="application/json" id="heroFloats">{"chip": {{.S.hero_chip}}, "label": {{.S.hero_peek}}, "peeks": {{.Peeks}}}</script>
+  </section>
+  {{- end}}
+
+  {{- if on .S.show_marquee}}
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      {{range .Lines "marquee"}}<span>{{.}}</span>{{end}}
+      {{range .Lines "marquee"}}<span>{{.}}</span>{{end}}
+    </div>
+  </div>
+  {{- end}}
+
+  <main>
+    {{- if on .S.show_stats}}
+    <section class="stats" aria-label="এক নজরে {{.S.brand_bn}}">
+      <div class="wrap stats__in">
+        {{- range $i, $s := .Stats}}
+        <div class="stat reveal" style="--d:{{delay $i}}"><b>{{if .Count}}<span data-stat="{{.Count}}">{{.Value}}</span>{{else}}{{.Value}}{{end}}{{.Rest}}{{with .Unit}}<small> {{.}}</small>{{end}}</b><span>{{.Label}}</span></div>
+        {{- end}}
+      </div>
+    </section>
+    {{- end}}
+
+    {{- if on .S.show_categories}}
+    <section class="section">
+      <div class="wrap">
+        <div class="head head--center reveal">
+          <span class="head__eyebrow">{{.S.cats_eyebrow}}</span>
+          <h2>{{.S.cats_heading}}</h2>
+          {{template "alpona-line"}}
+        </div>
+        <div class="cats-wrap">
+          <button class="cats-arrow cats-arrow--prev" data-cats-dir="-1" aria-label="আগের কালেকশন" hidden>{{icon "left"}}</button>
+          <div class="cats" id="cats">{{range $i, $c := .Cats}}<a class="cat reveal" style="--d:{{delay $i}}" href="{{.Link}}">
+      <div class="cat__img"><img src="{{media (or .Image $.S.no_photo)}}" alt="{{.Name}}{{with .NameEn}} — {{.}}{{end}}" loading="lazy" decoding="async"></div><div class="cat__name">{{.Name}}</div>{{with .Note}}<div class="cat__note">{{.}}</div>{{end}}{{with .PriceText}}<div class="cat__price">{{.}}</div>{{end}}</a>{{end}}</div>
+          <button class="cats-arrow cats-arrow--next" data-cats-dir="1" aria-label="পরের কালেকশন" hidden>{{icon "right"}}</button>
+        </div>
+      </div>
+    </section>
+    {{- end}}
+
+    {{- if and (on .S.show_new) .New}}
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="head reveal">
+          <div><span class="head__eyebrow">{{.S.new_eyebrow}}</span><h2>{{.S.new_heading}}</h2></div>
+          {{template "rail-nav" "newRail"}}
+        </div>
+        <div class="rail" id="newRail">{{range .New}}{{template "card" .}}{{end}}</div>
+      </div>
+    </section>
+    {{- end}}
+
+    {{- if on .S.show_story}}
+    <section class="section story">
+      {{mandala "story__emblem"}}
+      <div class="wrap story__grid">
+        <div class="video-box reveal">
+          <video src="{{media .S.story_video}}" poster="{{media .S.story_poster}}" playsinline muted loop preload="none" aria-label="{{.S.story_video_label}}"></video>
+          <button class="video-box__play" aria-label="ভিডিও চালান"><span><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+        </div>
+        <div class="story__side">
+          <div class="story__text reveal" style="--d:.1s">
+            <h2>{{.S.story_heading}} <span class="script">{{.S.story_script}}</span></h2>
+            <p>{{.S.story_text}}</p>
+          </div>
+          {{- if .S.gif_image}}
+          <a class="gif-card reveal" style="--d:.2s" href="{{.S.gif_link}}">
+            <img src="{{media .S.gif_image}}" alt="{{.S.gif_alt}}" loading="lazy" width="400" height="500">
+            <span class="gif-card__tag">{{.S.gif_tag}} <svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          {{- end}}
+        </div>
+      </div>
+    </section>
+    {{- end}}
+
+    {{- if and (on .S.show_best) .Best}}
+    <section class="section">
+      <div class="wrap">
+        <div class="head reveal">
+          <div><span class="head__eyebrow">{{.S.best_eyebrow}}</span><h2>{{.S.best_heading}}</h2></div>
+          <a class="head__more" href="/?page=shop">{{.S.best_more}} {{icon "right"}}</a>
+        </div>
+        <div class="grid" id="bestGrid">{{range .Best}}{{template "card" .}}{{end}}</div>
+      </div>
+    </section>
+    {{- end}}
+
+    {{- if on .S.show_how}}
+    <section class="section" id="how" style="padding-top:0">
+      <div class="wrap">
+        <div class="head head--center reveal">
+          <span class="head__eyebrow">{{.S.how_eyebrow}}</span>
+          <h2>{{.S.how_heading}}</h2>
+          {{template "alpona-line"}}
+        </div>
+        <div class="steps">
+          <div class="steps__line" aria-hidden="true"><i></i></div>
+          <div class="step reveal"><div class="step__ic">{{icon "hand"}}</div><h3>{{.S.step1_title}}</h3><p>{{.S.step1_text}}</p></div>
+          <div class="step reveal" style="--d:.1s"><div class="step__ic">{{icon "chat"}}</div><h3>{{.S.step2_title}}</h3><p>{{.S.step2_text}}</p></div>
+          <div class="step reveal" style="--d:.2s"><div class="step__ic">{{icon "truck"}}</div><h3>{{.S.step3_title}}</h3><p>{{.S.step3_text}}</p></div>
+        </div>
+      </div>
+    </section>
+    {{- end}}
+
+    {{- if on .S.show_contact}}
+    <section id="contact">
+      <div class="wrap">
+        <div class="cta reveal">
+          {{mandala "cta__mandala"}}
+          <div style="position:relative">
+            <h2>{{.S.cta_heading}} <span class="script">{{.S.cta_script}}</span></h2>
+            <p>{{.S.cta_text}}</p>
+          </div>
+          <div class="cta__btns">
+            <a class="btn btn--wa" href="{{.WaAsk}}" target="_blank" rel="noopener">{{template "wa-solid"}} হোয়াটসঅ্যাপ <small>{{.S.cta_wa_note}}</small></a>
+            <a class="btn btn--fb" href="{{.Messenger}}" target="_blank" rel="noopener">{{template "fb-solid"}} ফেসবুক মেসেঞ্জার <small>{{.S.cta_fb_note}}</small></a>
+            <a class="btn btn--light" href="{{.Tel}}">{{icon "phone"}} কল করুন <small>{{bn .S.phone}}</small></a>
+          </div>
+        </div>
+      </div>
+    </section>
+    {{- end}}
+  </main>
+</div>
+{{end}}
+
+{{define "rail-nav"}}<div class="rail-nav" data-rail="{{.}}">
+            <button data-dir="prev" aria-label="আগে">{{icon "left"}}</button>
+            <button data-dir="next" aria-label="পরে">{{icon "right"}}</button>
+          </div>{{end}}
+
+{{define "card"}}<article class="card reveal{{if not .P.InStock}} card--out{{end}}" style="--d:{{.Delay}}">
+      <div class="card__top">
+      <a class="card__media" href="{{.P.Link}}" aria-label="{{.P.Name}}">
+        {{with .Badge}}<span class="badge badge--{{$.BadgeClass}}">{{.}}</span>{{end}}
+        <img src="{{media (index .P.Images 0)}}" alt="{{.P.Alt 0}}" loading="lazy" decoding="async" width="800" height="1000">
+        {{if gt (len .P.Images) 1}}<img class="alt" src="{{media (index .P.Images 1)}}" alt="" loading="lazy" decoding="async" width="800" height="1000">{{end}}
+      </a>
+      <div class="card__actions">
+        <button data-qv="{{.P.ID}}" aria-label="দ্রুত দেখুন">{{icon "eye"}}<span class="lbl">দেখুন</span></button>
+        {{if .P.InStock}}<button class="sq" data-add="{{.P.ID}}" data-name="{{.P.Name}}" data-first-size="{{index .P.Sizes 0}}" aria-label="ব্যাগে যোগ করুন">{{icon "bag"}}</button>{{end}}
+      </div>
+      </div>
+      <div class="card__body">
+        <div class="card__cat">{{(.Cat .P.Category).Name}}</div>
+        <h3 class="card__name"><a href="{{.P.Link}}">{{.P.Name}}</a></h3>
+        <div class="price">{{template "price" .}}</div>
+      </div>
+    </article>{{end}}
+
+{{define "price"}}{{.Money .P.Price}} {{if gt .P.OldPrice .P.Price}}<del>{{.Money .P.OldPrice}}</del>{{end}}{{end}}

@@ -1,0 +1,142 @@
+{{define "layout"}}<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{.Title}}</title>
+  <meta name="description" content="{{.Description}}">
+  <meta name="robots" content="{{if .NoIndex}}noindex, follow{{else}}index, follow, max-image-preview:large{{end}}">
+  <link rel="canonical" href="{{.URL}}">
+  <meta name="author" content="{{.S.brand_bn}}">
+  {{- with .S.google_verification}}
+  <meta name="google-site-verification" content="{{.}}">{{end}}
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" href="{{media .S.favicon}}">
+  <link rel="apple-touch-icon" href="{{media .S.touch_icon}}">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="{{.S.color_maroon}}">
+
+  <!-- Link preview (Facebook / WhatsApp / X) -->
+  <meta property="og:site_name" content="{{.S.brand_bn}}">
+  <meta property="og:locale" content="bn_BD">
+  <meta property="og:type" content="{{.Type}}">
+  <meta property="og:title" content="{{.Title}}">
+  <meta property="og:description" content="{{.Description}}">
+  <meta property="og:url" content="{{.URL}}">
+  <meta property="og:image" content="{{.Abs (media .Image)}}">
+  <meta name="twitter:card" content="summary_large_image">
+  {{- with .P}}
+  <meta property="product:price:amount" content="{{.Price}}">
+  <meta property="product:price:currency" content="{{$.S.currency_code}}">{{end}}
+  <script type="application/ld+json">{{.LD}}</script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;500;600&family=Tiro+Bangla&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{asset "css/style.css"}}">
+  <link rel="stylesheet" href="{{asset "css/motion.css"}}">
+  {{- with .Theme}}
+  <style>{{.}}</style>{{end}}
+
+  <!-- Links load only the part of the page that changes (#view). app.js looks after scrolling. -->
+  <meta name="htmx-config" content='{"historyCacheSize":0,"scrollIntoViewOnBoost":false,"includeIndicatorStyles":false,"allowEval":false}'>
+  <script src="{{asset "vendor/htmx.min.js"}}" defer></script>
+  <script src="{{asset "js/app.js"}}" defer></script>
+  <!-- Motion layer: smooth scrolling + scroll animations. The site still works if these files are removed. -->
+  <script src="{{asset "vendor/gsap.min.js"}}" defer></script>
+  <script src="{{asset "vendor/ScrollTrigger.min.js"}}" defer></script>
+  <script src="{{asset "vendor/lenis.min.js"}}" defer></script>
+  <script src="{{asset "js/motion.js"}}" defer></script>
+</head>
+<body data-page="{{.View}}" hx-boost="true" hx-target="#view" hx-swap="innerHTML">
+  <header class="nav{{if or (ne .View "home") (not .Slides)}} nav--solid{{end}}">
+    <div class="wrap nav__in">
+      <button class="icon-btn menu-btn" aria-label="মেনু খুলুন" data-open-menu>{{icon "menu"}}</button>
+      <a href="/" class="nav__logo" aria-label="{{.S.brand_bn}} হোম">
+        <img class="logo-light" src="{{media .S.logo_light}}" alt="{{.S.brand_bn}}" width="300" height="126">
+        <img class="logo-dark" src="{{media .S.logo_dark}}" alt="{{.S.brand_bn}}" width="300" height="126">
+      </a>
+      <nav aria-label="প্রধান মেনু"><ul class="nav__links">{{range .Links "nav_links"}}<li><a href="{{.URL}}">{{.Text}}</a></li>{{end}}</ul></nav>
+      <div class="nav__actions">
+        <a class="icon-btn" href="/?page=shop#search" aria-label="খুঁজুন">{{icon "search"}}</a>
+        <button class="icon-btn" aria-label="ব্যাগ" data-open-bag>{{icon "bag"}}<span class="bag-count">০</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="loader" aria-hidden="true"><div class="loader__mark">{{mandala "loader__ring"}}<img src="{{media .S.emblem}}" alt=""></div></div>
+
+  <div id="view" hx-history-elt>{{template "view-body" .}}</div>
+
+  <noscript>
+    <style>.loader{display:none}.reveal{opacity:1!important;transform:none!important}</style>
+    <div class="data-error">এই সাইট দেখতে ব্রাউজারে JavaScript চালু রাখুন। অর্ডার করতে হোয়াটসঅ্যাপ বা ফেসবুক পেজে মেসেজ দিন।</div>
+  </noscript>
+
+  <nav class="mmenu" aria-label="মোবাইল মেনু">
+    <div class="mmenu__top">
+      <img src="{{media .S.logo_light}}" alt="{{.S.brand_bn}}">
+      <button class="icon-btn" aria-label="বন্ধ করুন" data-close>{{icon "close"}}</button>
+    </div>
+    <ul>{{range .Links "nav_links"}}<li><a href="{{.URL}}">{{.Text}} {{icon "right"}}</a></li>{{end}}</ul>
+    <div class="mmenu__contact">
+      <a class="btn btn--wa" href="{{.Wa ""}}" target="_blank" rel="noopener">{{template "wa"}} হোয়াটসঅ্যাপ</a>
+      <a class="btn btn--light" href="{{.Tel}}">{{icon "phone"}} {{bn .S.phone}}</a>
+    </div>
+    <img class="mmenu__emblem" src="{{media .S.emblem_large}}" alt="">
+  </nav>
+  <div class="overlay" data-close></div>
+  <aside class="drawer" aria-label="শপিং ব্যাগ">
+    <div class="drawer__head"><h3>{{.S.bag_title}}</h3><button class="icon-btn" aria-label="বন্ধ করুন" data-close>{{icon "close"}}</button></div>
+    <div class="drawer__body" id="bagBody"></div>
+    <div class="drawer__foot" id="bagFoot"></div>
+  </aside>
+  <div class="modal" id="qvModal" role="dialog" aria-modal="true" aria-label="দ্রুত দেখুন"><button class="modal__close" aria-label="বন্ধ করুন" data-close>{{icon "close"}}</button><div id="qvBody"></div></div>
+  <div class="modal modal--sm" id="orderModal" role="dialog" aria-modal="true" aria-label="অর্ডার"><button class="modal__close" aria-label="বন্ধ করুন" data-close>{{icon "close"}}</button><div class="order-box" id="orderBody"></div></div>
+  <div class="fab" id="fab">
+    <a class="fab__item" href="{{.Messenger}}" target="_blank" rel="noopener"><span>মেসেঞ্জার</span><i style="background:var(--fb)">{{template "fb"}}</i></a>
+    <a class="fab__item" href="{{.Tel}}"><span>কল করুন</span><i style="background:var(--maroon)">{{icon "phone"}}</i></a>
+    <a class="fab__item" href="{{.WaAsk}}" target="_blank" rel="noopener"><span>হোয়াটসঅ্যাপ</span><i style="background:var(--wa)">{{template "wa"}}</i></a>
+    <button class="fab__main" aria-label="যোগাযোগ করুন">{{icon "chat"}}</button>
+  </div>
+  <div class="toast" id="toast" role="status">{{icon "check"}}<span></span></div>
+
+  <footer class="footer"><div class="footer__mark" aria-hidden="true">{{.S.brand_bn}}</div>
+    <div class="wrap">
+      <div class="footer__grid">
+        <div>
+          <img class="footer__logo" src="{{media .S.logo_light}}" alt="{{.S.brand_bn}}" loading="lazy">
+          <p style="margin-top:12px;max-width:30ch">{{.S.tagline}}</p>
+          <div class="socials">
+            <a href="{{.Facebook}}" target="_blank" rel="noopener" aria-label="Facebook">{{template "fb"}}</a>
+            <a href="{{.Wa ""}}" target="_blank" rel="noopener" aria-label="WhatsApp">{{template "wa"}}</a>
+            <a href="{{.Tel}}" aria-label="Phone">{{icon "phone"}}</a>
+          </div>
+        </div>
+        <div><h4>{{.S.footer_cats}}</h4><ul>{{range .Cats}}<li><a href="{{.Link}}">{{.Name}}</a></li>{{end}}</ul></div>
+        <div><h4>{{.S.footer_help}}</h4><ul>{{range .Links "footer_help_links"}}<li><a href="{{.URL}}">{{.Text}}</a></li>{{end}}</ul></div>
+        <div><h4>{{.S.footer_contact}}</h4><ul>
+          <li><a href="{{.Tel}}">{{bn .S.phone}}</a></li>
+          <li><a href="{{.Facebook}}" target="_blank" rel="noopener">fb.com/{{.S.facebook_page}}</a></li>
+          <li>{{.S.address}}</li>
+          <li style="font-size:.85rem;opacity:.75">{{.S.delivery_note}}</li></ul></div>
+      </div>
+      <div class="footer__bottom"><span>© {{.Year}} {{.S.brand_bn}} · {{.S.footer_rights}}</span><span>{{.S.footer_end}}</span></div>
+    </div>
+  </footer>
+</body>
+</html>
+{{end}}
+
+{{/* What a clicked link receives: the new title and the inside of #view. */}}
+{{define "view"}}<title>{{.Title}}</title>{{template "view-body" .}}{{end}}
+
+{{define "view-body"}}{{if eq .View "home"}}{{template "home" .}}{{else if eq .View "shop"}}{{template "shop" .}}{{else}}{{template "product" .}}{{end}}{{end}}
+
+{{define "sitemap"}}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+{{range .}}<url><loc>{{.URL}}</loc><priority>{{.Priority}}</priority>{{range .Images}}<image:image><image:loc>{{.URL}}</image:loc><image:title>{{.Title}}</image:title></image:image>{{end}}</url>
+{{end}}</urlset>
+{{end}}

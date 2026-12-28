@@ -1,19 +1,20 @@
-# Raw product photos/videos: large, not used by the site
-/images/output/
-
-# Local backups
+# Large local-only folders: raw photos and the code this app replaced
+/_raw-photos/
 /_backup/
+
+# Local copies of photos fetched from Backblaze
+/cache/
+
+# Built program
+/alpona-ghor
 
 # Secrets
 .env
 .env.*
 !.env.example
 
-# Dependencies and logs
-node_modules/
+# Logs, OS and editor files
 *.log
-
-# OS and editor files
 .DS_Store
 Thumbs.db
 *.swp

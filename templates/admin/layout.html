@@ -1,0 +1,91 @@
+{{define "admin-head"}}<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="{{asset "brand/favicon/favicon-32x32.png"}}">
+<link rel="stylesheet" href="{{asset "css/admin.css"}}">{{end}}
+
+{{define "admin"}}<!doctype html>
+<html lang="en">
+<head>
+{{template "admin-head"}}
+<title>{{.Title}} · Admin</title>
+<meta name="htmx-config" content='{"historyCacheSize":0,"allowEval":false,"includeIndicatorStyles":false}'>
+<script src="{{asset "vendor/htmx.min.js"}}" defer></script>
+<script src="{{asset "js/admin.js"}}" defer></script>
+</head>
+<body hx-boost="true">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button type="button" class="burger" data-menu aria-label="Menu" aria-expanded="false">{{icon "menu"}}</button>
+  <img src="{{asset "brand/logo/alpona-ghor-logo-light-for-dark-bg-600w.png"}}" alt="Alpona Ghor" width="300" height="126">
+</header>
+<nav class="side" aria-label="Admin">
+  <img src="{{asset "brand/logo/alpona-ghor-logo-light-for-dark-bg-600w.png"}}" alt="Alpona Ghor" width="300" height="126">
+  <a href="/admin"{{if eq .Active "overview"}} aria-current="page"{{end}}>Overview</a>
+  <h2>Catalogue</h2>
+  <a href="/admin/products"{{if eq .Active "products"}} aria-current="page"{{end}}>Products</a>
+  <a href="/admin/categories"{{if eq .Active "categories"}} aria-current="page"{{end}}>Collections</a>
+  <h2>Website</h2>
+  <a href="/admin/slides"{{if eq .Active "slides"}} aria-current="page"{{end}}>Hero slides</a>
+  {{range .Groups}}<a href="/admin/settings/{{.ID}}"{{if eq $.Active .ID}} aria-current="page"{{end}}>{{.Title}}</a>
+  {{end}}
+  <h2>Account</h2>
+  <a href="/admin/account"{{if eq .Active "account"}} aria-current="page"{{end}}>Password</a>
+  <a href="/" target="_blank" hx-boost="false">View the shop ↗</a>
+  <form method="post" action="/admin/logout" hx-boost="false"><button class="link">Log out</button></form>
+</nav>
+<main id="main">
+{{if eq .Body "dashboard"}}{{template "dashboard" .Data}}
+{{else if eq .Body "products"}}{{template "products" .Data}}
+{{else if eq .Body "product"}}{{template "product-form" .Data}}
+{{else if eq .Body "categories"}}{{template "categories" .Data}}
+{{else if eq .Body "category"}}{{template "category-form" .Data}}
+{{else if eq .Body "slides"}}{{template "slides" .Data}}
+{{else if eq .Body "slide"}}{{template "slide-form" .Data}}
+{{else if eq .Body "settings"}}{{template "settings" .Data}}
+{{else if eq .Body "account"}}{{template "account" .Data}}{{end}}
+</main>
+<div id="message" role="status" aria-live="polite" hidden></div>
+</body>
+</html>{{end}}
+
+{{define "login"}}<!doctype html>
+<html lang="en">
+<head>{{template "admin-head"}}<title>Log in · Admin</title></head>
+<body class="login">
+<form method="post" action="/admin/login">
+  <img src="{{asset "brand/logo/alpona-ghor-logo-transparent-600w.png"}}" alt="Alpona Ghor" width="300" height="126">
+  <h1>Shop admin</h1>
+  {{with .}}<p class="error" role="alert">{{.}}</p>{{end}}
+  <input type="text" name="username" value="admin" autocomplete="username" hidden>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required autofocus></label>
+  <button class="primary">Log in</button>
+</form>
+</body>
+</html>{{end}}
+
+{{define "dashboard"}}
+<h1>Overview</h1>
+<div class="figures">
+  <a href="/admin/products"><b>{{.Products}}</b> products</a>
+  <a href="/admin/products"><b>{{.SoldOut}}</b> sold out</a>
+  <a href="/admin/products"><b>{{.Hidden}}</b> hidden</a>
+  <a href="/admin/categories"><b>{{.Categories}}</b> collections</a>
+  <a href="/admin/slides"><b>{{.Slides}}</b> hero slides</a>
+</div>
+{{with .Todos}}<section class="card"><h2>To do before you launch</h2>
+<ul class="todos">{{range .}}<li><a href="{{.Link}}">{{.Text}}</a></li>{{end}}</ul></section>{{end}}
+<p class="row"><a class="button primary" href="/admin/products/new">Add a product</a></p>
+{{end}}
+
+{{define "account"}}
+<h1>Password</h1>
+<form class="card narrow" hx-post="/admin/account" hx-swap="none" data-reset>
+  <input type="text" name="username" value="admin" autocomplete="username" hidden>
+  <label>Current password <input type="password" name="current" autocomplete="current-password" required></label>
+  <label>New password <input type="password" name="new" autocomplete="new-password" minlength="10" required><small>At least 10 characters.</small></label>
+  <label>New password again <input type="password" name="again" autocomplete="new-password" minlength="10" required></label>
+  <div class="row"><button class="primary">Change password</button></div>
+  <p class="hint">Until you set one, the password is ADMIN_TOKEN from the .env file. Changing it logs out every other device.</p>
+</form>
+{{end}}

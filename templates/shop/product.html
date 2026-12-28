@@ -1,0 +1,108 @@
+{{define "product"}}
+<div data-view="product">
+  <main class="pd">
+    <div class="wrap" id="pd">
+    {{- if not .P}}
+      <div class="empty-state" style="padding:80px 0"><h1 style="color:var(--maroon)">পোশাকটি পাওয়া যায়নি</h1><p>হয়তো এটি সরিয়ে নেওয়া হয়েছে।</p><a class="btn btn--primary" href="/?page=shop">সব পোশাক দেখুন</a></div>
+    {{- else}}
+      <nav class="crumbs" aria-label="ব্রেডক্রাম্ব"><a href="/">হোম</a>/<a href="{{.Cat.Link}}">{{.Cat.Name}}</a>/<span>{{.P.Name}}</span></nav>
+      <article class="pd__grid">
+        <div class="gallery">
+          <div class="gallery__thumbs">
+            {{- range $i, $key := .P.Images}}<button data-i="{{$i}}" aria-label="ছবি {{bn (printf "%d" (add $i 1))}}"><img src="{{media $key}}" alt="" loading="lazy"></button>{{end}}
+            {{- if .P.Video}}<button data-i="{{len .P.Images}}" class="thumb-video" aria-label="ভিডিও"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>{{end -}}
+          </div>
+          <div class="gallery__main">
+            <div class="gallery__track">
+              {{- range $i, $key := .P.Images}}<img src="{{media $key}}" alt="{{$.P.Alt $i}}" width="800" height="1000" {{if $i}}loading="lazy"{{else}}fetchpriority="high"{{end}}>{{end}}
+              {{- if .P.Video}}<video src="{{media .P.Video}}" controls playsinline preload="metadata"></video>{{end -}}
+            </div>
+            {{if or .P.Video (gt (len .P.Images) 1)}}<button class="gallery__arrow prev" aria-label="আগের ছবি">{{icon "left"}}</button><button class="gallery__arrow next" aria-label="পরের ছবি">{{icon "right"}}</button>{{end}}
+            <span class="gallery__count"></span>
+          </div>
+        </div>
+        <div class="pd__info" data-product="{{.P.ID}}" data-name="{{.P.Name}}">
+          <div>
+            <span class="head__eyebrow">{{.Cat.Name}}</span>
+            <h1>{{.P.Name}}</h1>
+            {{with .P.NameEn}}<p class="pd__en" lang="en">{{.}}</p>{{end}}
+          </div>
+          <div class="price">{{template "price" .}}{{with .P.Off}}<span class="off">{{bn (printf "%d" .)}}% ছাড়</span>{{end}}</div>
+          <p class="pd__desc">{{.P.Description}}</p>
+          {{if .P.InStock}}{{template "sizes" .}}
+          <div><span class="label">পরিমাণ</span><div class="qty" id="pdQty"><button data-pq="-1" aria-label="কমান">{{icon "minus"}}</button><span>১</span><button data-pq="1" aria-label="বাড়ান">{{icon "plus"}}</button></div></div>{{else}}<p class="stock-out">{{.S.out_of_stock}}</p>{{end}}
+          <div class="pd__buy">
+            <button class="btn btn--primary" data-order>{{icon "chat"}} {{if .P.InStock}}{{.S.btn_order}}{{else}}{{.S.btn_restock}}{{end}}</button>
+            {{if .P.InStock}}<button class="btn btn--ghost" style="color:var(--maroon)" data-to-bag>{{icon "bag"}} {{.S.btn_bag}}</button>{{end}}
+          </div>
+          <div class="pd__perks">
+            {{with .S.perk1}}<div class="perk">{{icon "truck"}}{{.}}</div>{{end}}
+            {{with .S.perk2}}<div class="perk">{{icon "cash"}}{{.}}</div>{{end}}
+            {{with .S.perk3}}<div class="perk">{{icon "swap"}}{{.}}</div>{{end}}
+          </div>
+          <div class="acc">
+            <details open><summary>বিস্তারিত</summary><div><dl>
+              <dt>কোড</dt><dd>{{.P.Code}}</dd>
+              {{with .P.Fabric}}<dt>কাপড়</dt><dd>{{.}}</dd>{{end}}
+              {{with .P.Colors}}<dt>রঙ</dt><dd>{{join . ", "}}</dd>{{end}}
+              <dt>সাইজ</dt><dd>{{join .P.Sizes ", "}}</dd></dl></div></details>
+            <details><summary>ডেলিভারি ও পেমেন্ট</summary><div>{{.DeliveryDetails}}</div></details>
+            <details><summary>যত্ন</summary><div>{{or .P.Care .S.default_care}}</div></details>
+          </div>
+        </div>
+      </article>
+    {{- end}}
+    </div>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="head reveal">
+          <div><span class="head__eyebrow">{{.S.related_eyebrow}}</span><h2>{{.S.related_heading}}</h2></div>
+          {{template "rail-nav" "related"}}
+        </div>
+        <div class="rail" id="related">{{range .Related}}{{template "card" .}}{{end}}</div>
+      </div>
+    </section>
+  </main>
+  {{- if .P}}
+  <div class="sticky-buy">{{if .P.InStock}}<button class="btn btn--ghost" style="color:var(--maroon);flex:0 0 56px" aria-label="{{.S.btn_bag}}" data-to-bag>{{icon "bag"}}</button><button class="btn btn--primary" data-order>{{.S.btn_order_short}} · {{.Money .P.Price}}</button>{{else}}<button class="btn btn--primary" data-order>{{.S.btn_restock}}</button>{{end}}</div>
+  {{- end}}
+</div>
+{{end}}
+
+{{define "sizes"}}<div><span class="label">সাইজ</span><div class="chips">{{range $i, $s := .P.Sizes}}<button class="chip{{if not $i}} active{{end}}" data-size="{{.}}">{{.}}</button>{{end}}</div></div>{{end}}
+
+{{define "quick"}}<div class="qv" data-product="{{.P.ID}}" data-name="{{.P.Name}}">
+      <div class="qv__media"><img src="{{media (index .P.Images 0)}}" alt="{{.P.Alt 0}}"></div>
+      <div class="qv__info">
+        <span class="card__cat">{{(.Cat .P.Category).Name}}{{with .P.Fabric}} · {{.}}{{end}}</span>
+        <h3>{{.P.Name}}</h3>
+        <div class="price">{{template "price" .}}</div>
+        <p>{{.P.Description}}</p>
+        {{if .P.InStock}}{{template "sizes" .}}{{else}}<p class="stock-out">{{.S.out_of_stock_short}}</p>{{end}}
+        <button class="btn btn--primary" data-order>{{if .P.InStock}}{{.S.btn_order_short}}{{else}}{{.S.btn_restock}}{{end}}</button>
+        {{if .P.InStock}}<button class="btn btn--ghost" style="color:var(--maroon)" data-to-bag>{{icon "bag"}} {{.S.btn_bag}}</button>{{end}}
+        <a class="head__more" href="{{.P.Link}}" data-close style="align-self:flex-start">বিস্তারিত দেখুন {{icon "right"}}</a>
+      </div></div>{{end}}
+
+{{define "bag"}}
+{{- range $i, $l := .Lines}}<div class="bag-item">
+        <a href="{{.P.Link}}" data-close><img src="{{media (index .P.Images 0)}}" alt="{{.P.Name}}"></a>
+        <div><h4>{{.P.Name}}</h4><small>সাইজ: {{.Size}} · {{$.Money .P.Price}}</small><br>
+          <div class="qty"><button data-q="{{$i}}" data-d="-1" aria-label="কমান">{{icon "minus"}}</button><span>{{bn (printf "%d" .Qty)}}</span><button data-q="{{$i}}" data-d="1" aria-label="বাড়ান">{{icon "plus"}}</button></div></div>
+        <button class="bag-item__rm" data-rm="{{$i}}" aria-label="মুছুন">{{icon "trash"}}</button></div>
+{{- else}}<div class="bag-empty"><img src="{{media .S.emblem}}" alt="">{{.S.bag_empty}}<br><br><a class="btn btn--primary" href="/?page=shop" data-close>{{.S.bag_start}}</a></div>
+{{- end}}
+<div class="drawer__foot" id="bagFoot" hx-swap-oob="true" data-items="{{.Items}}">{{if .Lines}}<div class="drawer__total"><span>{{.S.bag_total}}</span><span>{{.Money .Total}}</span></div>
+      <p class="drawer__note">{{.S.delivery_note}}</p>
+      <button class="btn btn--primary btn--block" data-checkout>{{.S.bag_checkout}} {{icon "right"}}</button>{{end}}</div>
+{{end}}
+
+{{define "order"}}
+      <img class="em" src="{{media .S.emblem}}" alt="">
+      <h3>{{.S.order_title}}</h3>
+      <p>{{.S.order_text}}</p>
+      <a class="btn btn--wa btn--block" href="{{.Wa .Text}}" target="_blank" rel="noopener">{{template "wa"}} {{.S.order_wa}}</a>
+      <button class="btn btn--fb btn--block" data-messenger="{{.Messenger}}" data-text="{{.Text}}">{{template "fb"}} {{.S.order_fb}}</button>
+      <a class="btn btn--ghost btn--block" style="color:var(--maroon)" href="{{.Tel}}">{{icon "phone"}} {{.S.order_call}}</a>
+      <p class="order-box__phone">{{bn .S.phone}}</p>{{end}}

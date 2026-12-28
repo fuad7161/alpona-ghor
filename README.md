@@ -1,93 +1,52 @@
-# আলপনা ঘর (Alpona Ghor) — Static Fashion Shop
+# আলপনা ঘর (Alpona Ghor)
 
-A **single-page app (SPA)** with no backend and no build step. Customers browse products and order through **WhatsApp**, **Facebook Messenger** or a **phone call**.
-All products and settings are kept in **JSON files**. To change a price or add a dress, edit the JSON and refresh.
+The shop and its admin portal in one Go program. Pages are Go templates with htmx, content is in PostgreSQL, and photos and video are in a private Backblaze B2 bucket.
 
-## Pages (all served by `index.html`)
-| Address | What it shows |
+## Start it
+You need Go 1.25+ and Docker.
+
+1. `cp .env.example .env` and fill it in.
+2. `make import`: first time only. Fills the empty database and uploads the site's pictures.
+3. `make run`, then open http://localhost:8084. The admin is at http://localhost:8084/admin.
+
+Log in with `ADMIN_TOKEN` from `.env`, then choose your own password under **Password**. After that the token no longer works. Forgot it? `make reset-password`.
+
+## What the admin can change
+| Page | What |
 |---|---|
-| `./` | Home: hero slider, collections, new arrivals, video, bestsellers, how to order, contact |
-| `./?page=shop` | All products, with category filter, search and sort |
-| `./?page=shop&cat=saree` | One category |
-| `./?product=p01` | One product: photo slider, size and quantity, order button |
+| Products | Details, prices, stock, photos, video, order |
+| Collections | Names, pictures, descriptions, order |
+| Hero slides | The big pictures at the top of the home page |
+| Shop & contact | Name, phone, WhatsApp, Facebook, delivery note, website address |
+| Logo & colours | Logos, icons, site colours |
+| Home page | Every text, the video and GIF, and which sections show |
+| Menu & footer | Links and texts |
+| Shop & product pages | Buttons, badges, order messages |
+| Google & sharing | Titles, descriptions, preview picture |
 
-Moving between pages never reloads the page. Back and forward buttons work, and every view has its own address you can share.
-Old links (`shop.html…`, `product.html?id=…`) redirect to the new ones automatically.
+Changes show on the next page view. A few small labels (such as "সাইজ" and "পরিমাণ") are in `templates/shop/`.
 
-## What to edit (you never need to touch `app.js`)
-| What | File |
+## Where things are
+| Path | What |
 |---|---|
-| Products: price, name, photos, sizes, description, stock | `data/products.json` |
-| Phone, WhatsApp, Facebook, delivery note, SEO text, categories | `data/site.json` |
-| Photos, video, GIF | Replace the file and keep the same name (see `IMAGE-LIST.md`) |
-| Hero slide text | `index.html`, search for `hero__text` |
-| Animations & smooth scrolling | `assets/js/motion.js` + `assets/css/motion.css` (libraries in `assets/vendor/`). Delete those lines in `index.html` to turn them off. The site still works without them |
+| `main.go` | Start-up and addresses |
+| `shop.go`, `templates/shop/` | Storefront |
+| `admin.go`, `auth.go`, `templates/admin/` | Admin portal and login |
+| `settings.go` | Every setting and its default. Add a line here to add a setting |
+| `db.go`, `migrations/` | Database. To change tables, add a new numbered file |
+| `media.go`, `storage.go` | Uploads, Backblaze, local copies in `cache/` |
+| `static/` | CSS, JavaScript, logos |
+| `seed/`, `import.go` | Starting content, used only by `make import` |
 
-A field-by-field guide with examples is in **[`data/HOW-TO-EDIT.md`](data/HOW-TO-EDIT.md)**.
+`make test` runs the tests in a separate database.
 
-## Testing on your computer
-Browsers don't let a page read `.json` files when you **double-click** `index.html` (a `file://` address). Start a tiny local server instead:
+## Put it online
+On a server with Docker: copy the project and `.env`, then
 ```bash
-cd ecommerce-spa
-python3 -m http.server 8000
+docker compose --profile server up -d --build
+docker compose --profile server run --rm app /alpona-ghor import   # only for a new, empty database
 ```
-Then open http://localhost:8000. (VS Code's "Live Server" extension also works.) Once the site is hosted online this isn't needed.
-If a JSON file has a typing mistake, the page shows a box that names the file and the error.
-
----
-
-## SEO built in
-- Each view gets its own `<title>`, meta description, canonical URL, Open Graph and Twitter tags, built from the JSON.
-- Google structured data (JSON-LD):
-  - `ClothingStore` and `WebSite` with a search box on the home page.
-  - `CollectionPage` and `ItemList` on the shop and category pages.
-  - `Product` and `Offer` (price in BDT, stock status) plus `BreadcrumbList` on each product.
-- Bangla and English product names, keyword tags and descriptive image `alt` text.
-- `robots.txt`, `site.webmanifest`, and `tools/build-sitemap.mjs`, which builds `sitemap.xml` with every product and image.
-
-### After you have a domain
-1. Set `"siteUrl": "https://alponaghor.com"` in `data/site.json`.
-2. Run `node tools/build-sitemap.mjs` (needs Node.js 18+). It writes `sitemap.xml` and `robots.txt`. Run it again whenever you add or remove products.
-3. Add the site in **Google Search Console** and submit `https://alponaghor.com/sitemap.xml`.
-4. In `index.html`, change the `og:image` line to the full URL so Facebook and WhatsApp previews show your logo.
-
-> **Limitation to know about:** Google runs JavaScript, so it sees each product's own title, description and price.
-> **Facebook and WhatsApp link previews don't run JavaScript.** When someone shares a product link, the preview shows the site's general title and logo rather than that product's photo.
-> Fixing that would need a build step that writes one HTML file per product. Ask if you want it later.
-
----
-
-## Put it online for free
-
-### Option A: Cloudflare Pages (recommended: free, fast in Bangladesh, unlimited traffic)
-1. Create a free account at **github.com** and make a new repository called `alpona-ghor`.
-2. Upload all files in this folder (drag and drop on the GitHub website, using "Add file → Upload files").
-3. Create a free account at **dash.cloudflare.com**. Go to **Workers & Pages → Create → Pages → Connect to Git** and pick the repo.
-   - Framework preset: **None**. Leave the build command empty. Output directory: `/`
-4. Click Deploy. Your site will be live at `https://alpona-ghor.pages.dev`.
-5. To update prices or products later, edit `data/products.json` on GitHub (click the file, then the ✏️ pencil) and commit. The site updates within about a minute.
-
-*No-GitHub shortcut:* in Cloudflare Pages choose **"Upload assets"** and drag in this folder.
-
-### Option B: Netlify (easiest)
-Go to **app.netlify.com/drop** and drag in this folder.
-
-### Option C: GitHub Pages
-In the repo, open Settings → Pages → Branch: `main` / root. All routes use `?…` addresses, so no extra setup is needed.
-
-## Your own domain (alponaghor.com)
-Hosting is free, but **a domain costs a yearly fee** (about $10–12 per year for `.com`).
-1. Buy `alponaghor.com`. **Cloudflare Registrar** sells at cost. Namecheap and Porkbun also work.
-2. In Cloudflare Pages, open your project, go to **Custom domains → Set up a domain** and enter `alponaghor.com`.
-3. Follow "After you have a domain" above.
-
-## Before you launch
-- [ ] Real phone, WhatsApp and Facebook page in `data/site.json`
-- [ ] Real product photos, names and prices in `data/products.json`
-- [ ] Delivery charges in `data/site.json` → `deliveryNote`
-- [ ] Test the WhatsApp order button from your phone
-- [ ] Set `siteUrl`, build the sitemap, submit it to Google Search Console
-
-## Photo credits
-Product, category and banner photos and the showcase video are from **Pexels** (free for commercial use, credit not required). IDs are in `IMAGE-LIST.md`.
-These are stock photos. Replace them with photos of **your own stock** before you sell, because customers expect to receive exactly what they see.
+- It listens on `127.0.0.1:8084`. Put HTTPS in front (Caddy, nginx or Cloudflare Tunnel) and pass on the `Host` and `X-Forwarded-Proto` headers.
+- Set the website address in **Shop & contact**. `sitemap.xml` and `robots.txt` are made automatically.
+- The database holds all your content, so back it up. The photos are in Backblaze.
+- A new server with an empty database starts from `seed/`, not from your later edits. Move the database to keep those.
