@@ -74,7 +74,7 @@ var settingGroups = []Group{
 			{"logo_light", "Logo for dark backgrounds", Image, brand + "logo/alpona-ghor-logo-light-for-dark-bg-600w.png", "Shown over the hero, in the mobile menu and in the footer."},
 			{"logo_dark", "Logo for light backgrounds", Image, brand + "logo/alpona-ghor-logo-transparent-600w.png", "Shown in the menu bar after scrolling."},
 			{"emblem", "Emblem", Image, brand + "emblem/alpona-ghor-emblem-transparent-256w.png", "Loading screen, empty bag and order popup."},
-			{"emblem_large", "Large emblem", Image, brand + "emblem/alpona-ghor-emblem-transparent-512w.png", "Background of the mobile menu."},
+			{"emblem_large", "Large emblem", Image, brand + "emblem/alpona-ghor-emblem-transparent-512w.png", "Background of the mobile menu, and moving behind the shop page title."},
 			{"no_photo", "Picture for products without photos", Image, brand + "emblem/alpona-ghor-emblem-square-cream-1024.png", ""},
 			{"favicon", "Browser tab icon", Image, brand + "favicon/favicon-32x32.png", "A small square PNG."},
 			{"touch_icon", "Phone home-screen icon", Image, brand + "favicon/apple-touch-icon.png", "A square PNG, 180×180 or larger."},
